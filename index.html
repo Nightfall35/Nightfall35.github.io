@@ -776,18 +776,18 @@ footer{
             </a>
           </div>
         </div>
-        <form class="contact-form" onsubmit="handleForm(event)">
+        <form class="contact-form" onsubmit="handleForm(event)" action="https://formspree.io/f/xnjwzzwy" method="POST">
           <div class="form-group">
             <label class="f-label">Your Name</label>
-            <input class="f-field" type="text" placeholder="Jane Smith" required/>
+            <input class="f-field" type="text" name="name" placeholder="Jane Smith" required/>
           </div>
           <div class="form-group">
             <label class="f-label">Email Address</label>
-            <input class="f-field" type="email" placeholder="jane@company.com" required/>
+            <input class="f-field" type="email" name="email" placeholder="jane@company.com" required/>
           </div>
           <div class="form-group">
             <label class="f-label">Message</label>
-            <textarea class="f-field" placeholder="Tell me about your project, idea, or opportunity..."></textarea>
+            <textarea class="f-field" name="message" placeholder="Tell me about your project, idea, or opportunity..."></textarea>
           </div>
           <button type="submit" class="btn btn-g">Send Message →</button>
         </form>
@@ -1198,12 +1198,42 @@ function timeAgo(s){
   return Math.floor(d/365)+'y ago';
 }
 
-function handleForm(e){
+async function handleForm(e){
   e.preventDefault();
-  const btn = e.target.querySelector('button');
-  btn.textContent = 'Message Sent ✓';
-  btn.style.background = '#1a7a0a';
+  const form = e.target;
+  const btn  = form.querySelector('button[type=submit]');
+  const orig = btn.textContent;
+
+  btn.textContent = 'Sending...';
   btn.disabled = true;
+
+  try{
+    const res = await fetch(form.action, {
+      method:'POST',
+      body: new FormData(form),
+      headers:{ 'Accept':'application/json' }
+    });
+
+    if(res.ok){
+      btn.textContent = 'Sent ✓';
+      btn.style.background = '#0f5a08';
+      btn.style.borderColor = '#1a8a10';
+      form.reset();
+    } else {
+      throw new Error('fail');
+    }
+  } catch(_){
+    btn.textContent = 'Failed — try email directly';
+    btn.style.background = 'transparent';
+    btn.style.color = 'var(--red)';
+    btn.style.borderColor = 'var(--red)';
+    btn.disabled = false;
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style = '';
+      btn.disabled = false;
+    }, 4000);
+  }
 }
 
 // init
